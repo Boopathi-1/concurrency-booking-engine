@@ -1,0 +1,67 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_password
+          POSTGRES_DB: booking_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Pytest with Concurrency Stress & Coverage
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres_password@localhost:5432/booking_test_db
+          REDIS_URL: redis://localhost:6379/0
+          USE_FAKE_REDIS: False
+        run: |
+          pytest --cov=app --cov-report=term-missing --cov-report=xml tests/
+
+      - name: Run Headless Concurrency Benchmark (100 Simultaneous Users)
+        run: |
+          python load_tests/benchmark_concurrency.py 100
+
+      - name: Build Docker Container
+        run: |
+          docker build -t booking-api:latest .
