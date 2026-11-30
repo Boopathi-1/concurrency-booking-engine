@@ -2,7 +2,7 @@
 
 > **A high-throughput distributed booking backend engineered to guarantee zero double-bookings under extreme concurrent flash sales.** Built with **FastAPI**, **PostgreSQL**, **Redis**, **Docker**, and **Locust**.
 
-[![CI/CD Pipeline](https://github.com/your-username/concurrency-booking-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/concurrency-booking-engine/actions)
+[![CI/CD Pipeline](https://github.com/Boopathi-1/concurrency-booking-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Boopathi-1/concurrency-booking-engine/actions)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://www.postgresql.org/)
